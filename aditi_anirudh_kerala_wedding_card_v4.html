@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  /* Natural Kerala palette */
+  --leaf-green:#2D6A2D;
+  --deep-green:#1A4A1A;
+  --light-green:#4A8C3F;
+  --pale-green:#E8F5E0;
+  --banana:#F5F0D0;
+  --banana-dark:#E8DFA0;
+  --white:#FEFEFE;
+  --off-white:#F9F7F0;
+  --gold:#B8860B;
+  --light-gold:#D4A820;
+  --pale-gold:#F5E6A0;
+  --text-dark:#2A2A1A;
+  --text-mid:#4A4A2A;
+  --text-light:#6A6A4A;
+  /* Sangeet red palette */
+  --red:#8B1A1A;
+  --deep-red:#5A0A0A;
+  --bright-red:#C0392B;
+  --rose:#E8A0A0;
+  --cream:#FDF8EE;
+}
+
+body{
+  background:#1A3A1A;
+  font-family:'EB Garamond',serif;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* ===== SIMPLE FADE TRANSITION OVERLAY (no curtains) ===== */
+#transition-overlay{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(30,60,20,0.92);
+  opacity:0;
+  transition:opacity 0.3s ease;
+}
+#transition-overlay.active{
+  opacity:1;
+  pointer-events:all;
+}
+#transition-center{
+  text-align:center;
+  transform:scale(0.8);
+  transition:transform 0.3s ease;
+}
+#transition-overlay.active #transition-center{
+  transform:scale(1);
+}
+#transition-icon{font-size:52px;display:block;margin-bottom:12px}
+#transition-title{font-family:'Playfair Display',serif;font-size:26px;color:#F5F0D0;letter-spacing:2px}
+#transition-subtitle{color:#A8C890;font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-top:6px}
+
+/* Rain of petals over overlay */
+.trans-petal{
+  position:fixed;top:-40px;font-size:18px;
+  animation:transFall linear forwards;pointer-events:none;z-index:10001;
+}
+@keyframes transFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(110vh) rotate(540deg);opacity:0}
+}
+
+/* ===== CARD ===== */
+.card-outer{
+  max-width:760px;
+  margin:0 auto;
+  background:var(--off-white);
+  position:relative;
+  box-shadow:0 0 80px rgba(0,0,0,0.5);
+}
+
+/* Gold shimmer borders */
+.border-strip{
+  height:6px;
+  background:linear-gradient(90deg,var(--deep-green),var(--gold),var(--light-gold),var(--gold),var(--deep-green));
+  background-size:200% 100%;
+  animation:shimmerBorder 4s linear infinite;
+}
+@keyframes shimmerBorder{0%{background-position:0%}100%{background-position:200%}}
+
+/* ===== HEADER — natural white/green Kerala theme ===== */
+.header{
+  background:linear-gradient(180deg,#1A4A1A 0%,#2D6A2D 50%,#1A4A1A 100%);
+  padding:50px 30px 40px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+/* Subtle leaf pattern background */
+.header::before{
+  content:'';
+  position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cellipse cx='40' cy='40' rx='18' ry='32' fill='none' stroke='%23ffffff' stroke-width='0.5' opacity='0.06'/%3E%3Cellipse cx='20' cy='20' rx='10' ry='18' fill='none' stroke='%23ffffff' stroke-width='0.5' opacity='0.04'/%3E%3C/svg%3E");
+  animation:movePattern 25s linear infinite;
+}
+@keyframes movePattern{0%{background-position:0 0}100%{background-position:80px 80px}}
+
+/* Banana leaf decorations — purely decorative, tucked to sides */
+.leaf-left,.leaf-right{
+  position:absolute;top:0;bottom:0;width:40px;
+  pointer-events:none;
+  overflow:hidden;
+}
+.leaf-left{left:0}
+.leaf-right{right:0;transform:scaleX(-1)}
+.leaf-left svg,.leaf-right svg{
+  opacity:0.25;
+  animation:sway 5s ease-in-out infinite;
+}
+@keyframes sway{0%,100%{transform:rotate(-3deg) translateX(-5px)}50%{transform:rotate(3deg) translateX(0)}}
+
+.om-symbol{
+  font-size:40px;color:var(--pale-gold);display:block;margin-bottom:10px;
+  animation:pulse 2.5s ease-in-out infinite;
+  text-shadow:0 0 20px rgba(212,168,32,0.6);
+  position:relative;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.85;transform:scale(1.06)}}
+
+.diya-row{display:flex;justify-content:center;gap:20px;margin-bottom:14px;position:relative}
+.diya{font-size:22px;animation:flicker 1.8s ease-in-out infinite}
+.diya:nth-child(2){animation-delay:0.35s}.diya:nth-child(3){animation-delay:0.7s}
+@keyframes flicker{0%,100%{transform:scale(1)}50%{transform:scale(1.12);filter:brightness(1.3)}}
+
+.header-title{
+  font-family:'Playfair Display',serif;
+  color:rgba(245,240,208,0.85);
+  font-size:13px;letter-spacing:4px;text-transform:uppercase;
+  margin-bottom:12px;font-weight:400;position:relative;
+}
+.bride-name,.groom-name{
+  font-family:'Playfair Display',serif;
+  font-size:54px;font-weight:700;
+  color:#FEFCF0;line-height:1;
+  text-shadow:1px 2px 0px rgba(0,0,0,0.3);
+  position:relative;
+}
+.ampersand{
+  font-family:'Playfair Display',serif;
+  font-size:34px;color:var(--pale-gold);
+  font-style:italic;display:block;margin:6px 0;
+  animation:pulse 3s ease-in-out infinite;
+  position:relative;
+}
+.header-sub{
+  color:rgba(245,240,208,0.8);font-size:15px;
+  font-style:italic;margin-top:12px;letter-spacing:1px;position:relative;
+}
+.header-date{
+  color:var(--pale-gold);font-size:14px;
+  margin-top:8px;letter-spacing:1.5px;position:relative;
+}
+.header-divider{
+  display:flex;align-items:center;justify-content:center;
+  gap:10px;padding:6px 20px;margin-top:16px;position:relative;
+}
+.header-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(245,240,208,0.5),transparent)}
+.header-gem{color:var(--pale-gold);font-size:18px}
+
+/* ===== NAV ===== */
+.nav-tabs{
+  display:flex;
+  background:#1A4A1A;
+  border-bottom:3px solid var(--gold);
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{
+  flex:0 0 auto;
+  padding:13px 14px;
+  text-align:center;
+  cursor:pointer;
+  color:rgba(245,240,208,0.75);
+  font-family:'Playfair Display',serif;
+  font-size:12px;letter-spacing:1px;text-transform:uppercase;
+  transition:all 0.3s;border:none;background:transparent;
+  white-space:nowrap;
+  position:relative;
+}
+.nav-tab::after{
+  content:'';position:absolute;bottom:0;left:50%;
+  transform:translateX(-50%);width:0;height:3px;
+  background:var(--gold);transition:width 0.3s;
+}
+.nav-tab:hover{background:rgba(245,240,208,0.08);color:var(--pale-gold)}
+.nav-tab.active{background:rgba(245,240,208,0.12);color:var(--pale-gold)}
+.nav-tab.active::after{width:80%}
+
+/* ===== SECTIONS ===== */
+.section{display:none;padding:36px 28px;background:var(--off-white)}
+.section.active{display:block;animation:sectionReveal 0.4s ease forwards}
+@keyframes sectionReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Section header */
+.sec-header{text-align:center;margin-bottom:28px}
+.sec-icon{font-size:36px;display:block;margin-bottom:8px}
+.sec-title{font-family:'Playfair Display',serif;font-size:28px;color:var(--leaf-green);font-weight:700;line-height:1.2}
+.sec-sub{font-size:15px;color:var(--text-light);font-style:italic;margin-top:6px}
+
+/* Divider */
+.divider{display:flex;align-items:center;gap:10px;margin:20px 0}
+.divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--banana-dark),transparent)}
+.divider-gem{width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+
+/* ===== EVENT CARDS — natural theme ===== */
+.event-card{
+  background:var(--white);
+  border:1px solid rgba(45,106,45,0.2);
+  border-radius:6px;
+  padding:22px 22px;
+  margin-bottom:16px;
+  position:relative;overflow:hidden;
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.event-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--leaf-green),var(--light-green));
+}
+.event-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(45,106,45,0.1)}
+.event-type{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--light-green);font-family:'Playfair Display',serif;margin-bottom:6px}
+.event-name{font-family:'Playfair Display',serif;font-size:21px;color:var(--deep-green);font-weight:700;margin-bottom:10px}
+.event-detail{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;font-size:14.5px;color:var(--text-dark);line-height:1.5}
+.event-icon{font-size:15px;margin-top:2px;flex-shrink:0}
+.event-note{font-size:13.5px;color:var(--text-light);font-style:italic;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(45,106,45,0.25);line-height:1.6}
+
+/* ===== INVITE SECTION ===== */
+.invite-text{text-align:center;line-height:1.95;font-size:15.5px;color:var(--text-dark);max-width:560px;margin:0 auto}
+
+.host-card{
+  background:linear-gradient(135deg,var(--deep-green),var(--leaf-green));
+  border-radius:6px;padding:24px 24px;text-align:center;margin:24px 0;
+  border:1px solid rgba(245,240,208,0.2);
+}
+.host-card .host-name{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:#FEFCF0;margin-bottom:6px}
+.host-card .host-detail{font-size:13.5px;opacity:0.85;line-height:1.7;color:rgba(245,240,208,0.9)}
+.host-card .host-contact{font-size:14px;color:var(--pale-gold);margin-top:10px;font-weight:500;letter-spacing:0.5px}
+
+/* Countdown */
+.countdown-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.count-box{background:var(--deep-green);border-radius:6px;padding:16px 8px;text-align:center}
+.count-num{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--pale-gold);display:block;line-height:1}
+.count-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:0.7;margin-top:4px;display:block;color:rgba(245,240,208,0.8)}
+
+/* ===== SANGEET SECTION — RED THEME ===== */
+#section-sangeet{background:linear-gradient(180deg,#FFF5F5 0%,#FFF0F0 100%)}
+
+.sangeet-header{
+  background:linear-gradient(135deg,var(--deep-red),#8B1A1A,#7A0A0A);
+  border-radius:6px;padding:32px 24px;text-align:center;
+  margin-bottom:20px;position:relative;overflow:hidden;
+  border:2px solid rgba(192,57,43,0.4);
+}
+.sangeet-header::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 50%,rgba(255,100,100,0.15),transparent 60%),
+             radial-gradient(circle at 70% 50%,rgba(255,150,50,0.1),transparent 60%);
+  animation:colorShift 4s ease-in-out infinite alternate;
+}
+@keyframes colorShift{0%{opacity:0.5}100%{opacity:1}}
+
+.notes{display:flex;justify-content:center;gap:12px;margin-bottom:14px;position:relative}
+.note{font-size:28px;animation:bounce 1.2s ease-in-out infinite}
+.note:nth-child(2){animation-delay:0.2s}.note:nth-child(3){animation-delay:0.4s}.note:nth-child(4){animation-delay:0.6s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+.sangeet-title{font-family:'Playfair Display',serif;font-size:30px;color:#FFE8E8;font-weight:700;position:relative}
+.sangeet-sub{color:rgba(255,200,200,0.85);font-size:13px;letter-spacing:2px;margin-top:6px;position:relative;text-transform:uppercase}
+
+/* Sangeet event cards — red accent */
+#section-sangeet .event-card{background:#FFFAFA;border-color:rgba(139,26,26,0.2)}
+#section-sangeet .event-card::before{background:linear-gradient(180deg,var(--red),var(--bright-red))}
+#section-sangeet .event-type{color:var(--bright-red)}
+#section-sangeet .event-name{color:var(--deep-red)}
+#section-sangeet .event-note{border-top-color:rgba(139,26,26,0.2)}
+#section-sangeet .sec-title{color:var(--red)}
+#section-sangeet .divider-line{background:linear-gradient(90deg,transparent,rgba(139,26,26,0.4),transparent)}
+#section-sangeet .divider-gem{background:var(--red)}
+
+/* Sangeet info box */
+.sangeet-info{
+  background:#FFFAFA;border:1px solid rgba(139,26,26,0.2);
+  border-radius:6px;padding:20px 22px;
+  font-size:15px;color:var(--text-dark);line-height:1.9;text-align:center;
+}
+
+/* ===== WEDDING SECTION — natural/banana leaf ===== */
+#section-wedding{background:linear-gradient(180deg,var(--off-white),#F2EDD8)}
+
+/* Temple illustration container */
+.temple-illus{width:100%;text-align:center;margin-bottom:22px;overflow:hidden}
+.temple-illus svg{width:100%;max-width:480px;animation:floatUp 4s ease-in-out infinite}
+@keyframes floatUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* Wedding schedule box */
+.wedding-schedule-box{
+  background:linear-gradient(135deg,var(--deep-green),var(--leaf-green));
+  border-radius:6px;padding:20px;text-align:center;
+  border:1px solid rgba(245,240,208,0.2);
+}
+.wedding-schedule-label{color:rgba(245,240,208,0.7);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.wedding-schedule-items{display:flex;justify-content:center;flex-wrap:wrap;gap:20px}
+.ws-item{text-align:center;color:#FEFCF0;min-width:80px}
+.ws-label{font-size:10px;opacity:0.7;letter-spacing:1px;text-transform:uppercase}
+.ws-time{font-family:'Playfair Display',serif;font-size:17px;color:var(--pale-gold);margin-top:4px}
+.ws-sep{width:1px;background:rgba(245,240,208,0.2);align-self:stretch}
+
+/* ===== FAMILY SECTION ===== */
+.family-hero{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.family-hero-card{border-radius:6px;padding:18px;text-align:center}
+.family-hero-card.bride{background:linear-gradient(135deg,var(--deep-green),var(--leaf-green))}
+.family-hero-card.groom{background:linear-gradient(135deg,#2A1A0A,#4A3A1A)}
+.family-hero-icon{font-size:28px;margin-bottom:8px}
+.family-hero-name{font-family:'Playfair Display',serif;font-size:20px;color:#FEFCF0;font-weight:700}
+.family-hero-role{font-size:12px;opacity:0.75;margin-top:4px;color:var(--pale-gold)}
+
+.family-side{background:var(--white);border:1px solid rgba(45,106,45,0.18);border-radius:6px;padding:20px 20px;margin-bottom:14px}
+.family-side-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--deep-green);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.family-side-title::before{content:'';display:inline-block;width:18px;height:2px;background:var(--leaf-green)}
+.family-person{font-size:13.5px;color:var(--text-dark);line-height:1.85;padding-left:12px;border-left:2px solid rgba(45,106,45,0.25)}
+
+/* ===== VENUE SECTION ===== */
+#section-venue{background:linear-gradient(180deg,var(--pale-green),#D8EDD8)}
+#section-venue .sec-title{color:var(--deep-green)}
+
+.venue-visual{
+  background:linear-gradient(135deg,#FFFFFF,var(--banana));
+  border-radius:6px;border:1px solid rgba(45,106,45,0.25);
+  padding:26px 24px;text-align:center;
+  margin-bottom:16px;position:relative;overflow:hidden;
+  cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;
+}
+.venue-visual:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(45,106,45,0.12)}
+.venue-visual::after{content:'🏛️';position:absolute;right:14px;bottom:6px;font-size:44px;opacity:0.1}
+.venue-tag{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--leaf-green);margin-bottom:8px;font-weight:600}
+.venue-name{font-family:'Playfair Display',serif;font-size:19px;color:var(--deep-green);font-weight:700;margin-bottom:6px;line-height:1.3}
+.venue-addr{font-size:13.5px;color:var(--text-mid);line-height:1.7}
+.venue-map-btn{
+  margin-top:12px;background:var(--deep-green);color:var(--pale-gold);
+  display:inline-block;padding:8px 20px;border-radius:4px;font-size:12px;letter-spacing:1px;
+}
+.venue-time{margin-top:10px;font-size:12.5px;color:var(--deep-green);font-weight:600;letter-spacing:0.5px}
+
+/* ===== FOOTER ===== */
+.footer{background:var(--deep-green);padding:26px 20px;text-align:center}
+.footer-text{color:rgba(245,240,208,0.8);font-size:13.5px;font-style:italic;line-height:1.9}
+.footer-om{font-size:22px;color:var(--pale-gold);display:block;margin-top:10px;animation:pulse 2s ease-in-out infinite}
+
+/* ===== BANANA LEAF SECTION ACCENT ===== */
+.banana-accent{
+  display:flex;align-items:center;justify-content:center;
+  gap:8px;margin:14px 0;color:var(--leaf-green);font-size:20px;opacity:0.6;
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:600px){
+  .bride-name,.groom-name{font-size:38px}
+  .header{padding:36px 16px 30px}
+  .header-title{font-size:11px;letter-spacing:2.5px}
+  /* Leaf decorations hidden on mobile — they're decorative only */
+  .leaf-left,.leaf-right{display:none}
+
+  /* Nav scrolls horizontally — no wrapping, no overflow */
+  .nav-tabs{overflow-x:auto;flex-wrap:nowrap}
+  .nav-tab{flex:0 0 auto;font-size:11px;padding:12px 12px}
+
+  .section{padding:20px 14px}
+  .sec-title{font-size:22px}
+
+  .event-card{padding:16px 14px}
+  .event-name{font-size:18px}
+
+  .family-hero{grid-template-columns:1fr 1fr}
+  .family-hero-name{font-size:17px}
+
+  .countdown-row{gap:6px}
+  .count-num{font-size:24px}
+
+  .host-card{padding:18px 14px}
+
+  .wedding-schedule-items{flex-direction:column;gap:12px;align-items:center}
+  .ws-sep{display:none}
+
+  .venue-visual{padding:18px 14px}
+  .venue-name{font-size:17px}
+
+  .sangeet-title{font-size:24px}
+
+  #transition-title{font-size:20px}
+  #transition-icon{font-size:40px}
+}
+
+@media(max-width:380px){
+  .bride-name,.groom-name{font-size:32px}
+  .ampersand{font-size:26px}
+  .nav-tab{font-size:10px;padding:11px 10px}
+  .section{padding:16px 12px}
+  .family-hero{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- SIMPLE FADE OVERLAY — no curtains that can block content -->
+<div id="transition-overlay">
+  <div id="transition-center">
+    <span id="transition-icon">🌿</span>
+    <div id="transition-title">Welcome</div>
+    <div id="transition-subtitle">Loading</div>
+  </div>
+</div>
+
+<div class="card-outer">
+  <div class="border-strip"></div>
+
+  <!-- ===== HEADER ===== -->
+  <div class="header">
+    <div class="leaf-left">
+      <svg width="40" height="220" viewBox="0 0 40 220">
+        <path d="M20 0 Q4 40 2 100 Q0 160 12 220 Q22 175 30 130 Q40 85 20 0Z" fill="#90EE90"/>
+        <line x1="18" y1="0" x2="12" y2="220" stroke="#2D6A2D" stroke-width="1.5" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="leaf-right">
+      <svg width="40" height="220" viewBox="0 0 40 220">
+        <path d="M20 0 Q4 40 2 100 Q0 160 12 220 Q22 175 30 130 Q40 85 20 0Z" fill="#90EE90"/>
+        <line x1="18" y1="0" x2="12" y2="220" stroke="#2D6A2D" stroke-width="1.5" opacity="0.6"/>
+      </svg>
+    </div>
+    <span class="om-symbol">ॐ</span>
+    <div class="diya-row">
+      <span class="diya">🪔</span><span class="diya">🪔</span><span class="diya">🪔</span>
+    </div>
+    <div class="header-title">With Joy & Blessings, We Invite You To</div>
+    <div>
+      <div class="bride-name">Aditi</div>
+      <span class="ampersand">❧</span>
+      <div class="groom-name">Anirudh</div>
+    </div>
+    <div class="header-sub">A Traditional Kerala Hindu Wedding</div>
+    <div class="header-divider">
+      <div class="header-line"></div>
+      <span class="header-gem">🌿</span>
+      <div class="header-line"></div>
+    </div>
+    <div class="header-date">18th May 2026 &nbsp;·&nbsp; 1201 Edavam 4 &nbsp;·&nbsp; Thrissur, Kerala</div>
+  </div>
+
+  <!-- ===== NAV TABS ===== -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('invite',this)">🌸 Invite</button>
+    <button class="nav-tab" onclick="showSection('sangeet',this)">🎵 Sangeet</button>
+    <button class="nav-tab" onclick="showSection('wedding',this)">🛕 Wedding</button>
+    <button class="nav-tab" onclick="showSection('family',this)">👨‍👩‍👧 Family</button>
+    <button class="nav-tab" onclick="showSection('venue',this)">📍 Venue</button>
+  </div>
+
+  <!-- ===== INVITE ===== -->
+  <div class="section active" id="section-invite">
+    <div class="sec-header">
+      <span class="sec-icon">🌺</span>
+      <div class="sec-title">You Are Cordially Invited</div>
+      <div class="sec-sub">The pleasure of your presence is requested</div>
+    </div>
+    <div class="banana-accent">🍃 🌿 🍃</div>
+    <div class="invite-text">
+      <p>With great joy and immense pleasure,</p><br>
+      <p>We, <strong style="color:var(--leaf-green);font-family:'Playfair Display',serif;font-size:17px">Aruna &amp; Sathiyapalan Nair</strong>,</p>
+      <p>request the honour of your esteemed presence and blessings</p>
+      <p>with family on the auspicious occasion of the wedding of</p>
+      <p>our beloved daughter</p><br>
+      <p style="font-family:'Playfair Display',serif;font-size:28px;color:var(--deep-green);font-weight:700">Aditi</p>
+      <p style="color:var(--light-green);font-size:15px;font-style:italic">with</p>
+      <p style="font-family:'Playfair Display',serif;font-size:28px;color:var(--deep-green);font-weight:700">Anirudh</p>
+    </div>
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem"></div><div class="divider-line"></div></div>
+    <div id="countdown-row" class="countdown-row"></div>
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem"></div><div class="divider-line"></div></div>
+    <div class="host-card">
+      <div class="host-name">Aruna &amp; Sathiyapalan Nair</div>
+      <div class="host-detail">B702, Westwood Estates, Wakad, Pune – 411057</div>
+      <div class="host-contact">📞 7887884044 &nbsp;/&nbsp; 9850439995</div>
+    </div>
+    <div style="text-align:center;margin-top:10px">
+      <p style="font-size:13.5px;color:var(--text-light);font-style:italic">"Marriages are made in heaven and celebrated on earth"</p>
+    </div>
+  </div>
+
+  <!-- ===== SANGEET — RED THEME ===== -->
+  <div class="section" id="section-sangeet">
+    <div class="sec-header">
+      <span class="sec-icon">🎵</span>
+      <div class="sec-title">Sangeet &amp; Dakshina</div>
+      <div class="sec-sub" style="color:#C0392B">An Evening of Music &amp; Celebration</div>
+    </div>
+    <div class="sangeet-header">
+      <div class="notes">
+        <span class="note">🎵</span><span class="note">🎶</span><span class="note">🎵</span><span class="note">🎶</span>
+      </div>
+      <div class="sangeet-title">Sangeet &amp; Dakshina</div>
+      <div class="sangeet-sub">An Evening of Music, Laughter &amp; Celebration</div>
+    </div>
+    <div class="event-card">
+      <div class="event-type">Pre-Wedding Celebration</div>
+      <div class="event-name">🎤 Sangeet &amp; Dakshina Ceremony</div>
+      <div class="event-detail"><span class="event-icon">📅</span><span><strong>Sunday, 17th May 2026</strong></span></div>
+      <div class="event-detail"><span class="event-icon">🕞</span><span>3:30 pm to 7:30 pm — followed by <strong>Dinner</strong></span></div>
+      <div class="event-detail"><span class="event-icon">📍</span><span>Thiruvullakkavu Devaswam Kalyana Mandapam<br>Thiruvullakkavu, P.O Cherpu, Thrissur</span></div>
+      <div class="event-note">Join us for an evening of soul-stirring music, joyous laughter and heartfelt celebration as we gear up for the wedding of Aditi &amp; Anirudh. The evening will be followed by the traditional Dakshina Ceremony and a grand dinner.</div>
+    </div>
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem"></div><div class="divider-line"></div></div>
+    <div class="sangeet-info">
+      <span style="font-size:22px">🌙</span><br><br>
+      Let us come together for an evening of music, laughter and celebration at the <strong style="color:var(--red)">Sangeet Ceremony</strong>, followed by the traditional <strong style="color:var(--red)">Dakshina Ceremony</strong>, as we gear up for the wedding of <em style="color:var(--bright-red)">Aditi &amp; Anirudh</em>.<br><br>
+      <span style="color:var(--bright-red)">✨ Dinner will be served following the celebrations ✨</span>
+    </div>
+  </div>
+
+  <!-- ===== WEDDING ===== -->
+  <div class="section" id="section-wedding">
+    <div class="sec-header">
+      <span class="sec-icon">🛕</span>
+      <div class="sec-title">The Wedding Day</div>
+      <div class="sec-sub">Monday, 18th May 2026 · 1201 Edavam 4</div>
+    </div>
+    <div class="temple-illus">
+      <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E8F5E0"/><stop offset="100%" stop-color="#C8E8C0" stop-opacity="0.5"/></linearGradient>
+          <linearGradient id="goldShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5E8A0"/><stop offset="100%" stop-color="#B8860B"/></linearGradient>
+        </defs>
+        <rect width="400" height="180" fill="url(#sky)"/>
+        <rect x="120" y="140" width="160" height="16" rx="2" fill="#6B4A1A"/>
+        <rect x="130" y="128" width="140" height="16" rx="2" fill="#8B6A2A"/>
+        <rect x="155" y="80" width="90" height="52" fill="#C8A050"/>
+        <rect x="148" y="72" width="104" height="14" rx="2" fill="url(#goldShine)"/>
+        <rect x="158" y="60" width="84" height="16" rx="2" fill="url(#goldShine)"/>
+        <rect x="168" y="50" width="64" height="14" rx="2" fill="url(#goldShine)"/>
+        <rect x="175" y="40" width="50" height="14" rx="2" fill="url(#goldShine)"/>
+        <rect x="182" y="30" width="36" height="14" rx="2" fill="url(#goldShine)"/>
+        <ellipse cx="200" cy="28" rx="12" ry="6" fill="#F5E8A0"/>
+        <rect x="196" y="10" width="8" height="20" fill="#B8860B"/>
+        <ellipse cx="200" cy="10" rx="6" ry="4" fill="#F5E8A0"/>
+        <circle cx="170" cy="105" r="4" fill="#FEFCF0" opacity="0.8"/>
+        <circle cx="200" cy="105" r="4" fill="#FEFCF0" opacity="0.8"/>
+        <circle cx="230" cy="105" r="4" fill="#FEFCF0" opacity="0.8"/>
+        <path d="M170 156 Q170 132 200 132 Q230 132 230 156Z" fill="#5A3A10"/>
+        <rect x="170" y="156" width="60" height="4" fill="#5A3A10"/>
+        <rect x="108" y="120" width="6" height="36" fill="#6B4A1A"/>
+        <circle cx="111" cy="115" r="8" fill="#FFD700" opacity="0.9"/>
+        <circle cx="111" cy="115" r="5" fill="#FF8C00"/>
+        <rect x="286" y="120" width="6" height="36" fill="#6B4A1A"/>
+        <circle cx="289" cy="115" r="8" fill="#FFD700" opacity="0.9"/>
+        <circle cx="289" cy="115" r="5" fill="#FF8C00"/>
+        <path d="M100 125 Q150 140 200 130 Q250 140 300 125" stroke="#FF6B35" stroke-width="2" fill="none" opacity="0.6"/>
+        <path d="M130 130 Q165 148 200 138 Q235 148 270 130" stroke="#2D6A2D" stroke-width="2" fill="none" opacity="0.7"/>
+        <!-- Banana leaves flanking -->
+        <path d="M60 180 Q38 140 48 85 Q54 62 72 52 Q62 95 68 140 Q66 162 60 180Z" fill="#2D6A2D" opacity="0.6"/>
+        <line x1="62" y1="180" x2="65" y2="52" stroke="#1A4A1A" stroke-width="1" opacity="0.5"/>
+        <path d="M340 180 Q362 140 352 85 Q346 62 328 52 Q338 95 332 140 Q334 162 340 180Z" fill="#2D6A2D" opacity="0.6"/>
+        <line x1="338" y1="180" x2="335" y2="52" stroke="#1A4A1A" stroke-width="1" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="event-card">
+      <div class="event-type">The Sacred Ceremony</div>
+      <div class="event-name">🌸 Thalikettu (Tying of the Thali)</div>
+      <div class="event-detail"><span class="event-icon">📅</span><span><strong>Monday, 18th May 2026</strong> (1201 Edavam 4)</span></div>
+      <div class="event-detail"><span class="event-icon">⏰</span><span>Between <strong>9:05 am and 10:00 am</strong> (Muhurtham)</span></div>
+      <div class="event-detail"><span class="event-icon">🛕</span><span><strong>Peruvanam Mahadev Temple</strong><br>P.O Cherpu, Thrissur</span></div>
+      <div class="event-note">The sacred Thalikettu ceremony will take place at the auspicious Muhurtham time within the sanctified premises of Peruvanam Mahadev Temple.</div>
+    </div>
+    <div class="event-card">
+      <div class="event-type">Wedding Reception &amp; Celebration</div>
+      <div class="event-name">🎊 Marriage Function &amp; Sadya</div>
+      <div class="event-detail"><span class="event-icon">⏰</span><span>From <strong>11:15 am onwards</strong></span></div>
+      <div class="event-detail"><span class="event-icon">🍽️</span><span>Followed by traditional <strong>Kerala Sadya Lunch</strong></span></div>
+      <div class="event-detail"><span class="event-icon">📍</span><span><strong>Thiruvullakkavu Devaswam Kalyana Mandapam</strong><br>Thiruvullakkavu, P.O Cherpu, Thrissur</span></div>
+      <div class="event-note">Join us for the grand celebration followed by a traditional Kerala Sadya served on banana leaves.</div>
+    </div>
+    <div class="wedding-schedule-box">
+      <div class="wedding-schedule-label">Wedding Day Schedule</div>
+      <div class="wedding-schedule-items">
+        <div class="ws-item">
+          <div class="ws-label">Thalikettu</div>
+          <div class="ws-time">9:05 – 10:00 AM</div>
+        </div>
+        <div class="ws-sep"></div>
+        <div class="ws-item">
+          <div class="ws-label">Reception</div>
+          <div class="ws-time">From 11:15 AM</div>
+        </div>
+        <div class="ws-sep"></div>
+        <div class="ws-item">
+          <div class="ws-label">Sadya</div>
+          <div class="ws-time">Afternoon</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FAMILY ===== -->
+  <div class="section" id="section-family">
+    <div class="sec-header">
+      <span class="sec-icon">👨‍👩‍👧</span>
+      <div class="sec-title">Our Families</div>
+      <div class="sec-sub">Blessed by our ancestors, celebrated by our loved ones</div>
+    </div>
+    <div class="family-hero">
+      <div class="family-hero-card bride">
+        <div class="family-hero-icon">👰</div>
+        <div class="family-hero-name">Aditi</div>
+        <div class="family-hero-role">The Bride</div>
+      </div>
+      <div class="family-hero-card groom">
+        <div class="family-hero-icon">🤵</div>
+        <div class="family-hero-name">Anirudh</div>
+        <div class="family-hero-role">The Groom</div>
+      </div>
+    </div>
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem"></div><div class="divider-line"></div></div>
+    <div class="family-side">
+      <div class="family-side-title">👰 Bride's Side — Aditi</div>
+      <div class="family-person"><strong>Parents:</strong><br>Aruna &amp; Sathiyapalan Nair<br>B702, Westwood Estates, Wakad, Pune – 411057</div>
+      <div style="height:10px"></div>
+      <div class="family-person"><strong>Maternal Grandparents:</strong><br>Late Shri. Chakkoth Krishnankutty Nair<br>&amp; Late Smt. Narmparambath Radha K Nair<br><span style="font-size:13px;color:var(--text-light)">Arattupuzha, Thrissur</span></div>
+      <div style="height:10px"></div>
+      <div class="family-person"><strong>Paternal Grandparents:</strong><br>Late Shri. Chandrashekar<br>&amp; Late Smt. Vilasini<br><span style="font-size:13px;color:var(--text-light)">Puthanvettil House, Cherpulassery, Palakkad</span></div>
+    </div>
+    <div class="family-side">
+      <div class="family-side-title" style="color:#4A3A1A">🤵 Groom's Side — Anirudh</div>
+      <div class="family-person"><strong>Parents:</strong><br>Smt. Sunita P. Krishnan<br>&amp; Late Shri. Pradeep R. Krishnan<br><span style="font-size:13px;color:var(--text-light)">Raj Sundaram, Ashok Van, Dahisar (East), Mumbai – 400068</span></div>
+    </div>
+  </div>
+
+  <!-- ===== VENUE ===== -->
+  <div class="section" id="section-venue">
+    <div class="sec-header">
+      <span class="sec-icon">📍</span>
+      <div class="sec-title">Venue Details</div>
+      <div class="sec-sub">Find your way to the celebrations</div>
+    </div>
+    <div class="venue-visual" onclick="openMap('Peruvanam+Mahadev+Temple+Cherpu+Thrissur')">
+      <div class="venue-tag">🛕 Thalikettu Ceremony</div>
+      <div class="venue-name">Peruvanam Mahadev Temple</div>
+      <div class="venue-addr">P.O Cherpu, Thrissur, Kerala</div>
+      <div class="venue-time">⏰ 9:05 AM – 10:00 AM (Muhurtham)</div>
+      <div class="venue-map-btn">📌 Tap to View Map</div>
+    </div>
+    <div class="venue-visual" onclick="openMap('Thiruvullakkavu+Devaswam+Kalyana+Mandapam+Cherpu+Thrissur')">
+      <div class="venue-tag">🎊 Marriage Function</div>
+      <div class="venue-name">Thiruvullakkavu Devaswam Kalyana Mandapam</div>
+      <div class="venue-addr">Thiruvullakkavu, P.O Cherpu, Thrissur, Kerala</div>
+      <div class="venue-time">⏰ From 11:15 AM · Sadya to Follow</div>
+      <div class="venue-map-btn">📌 Tap to View Map</div>
+    </div>
+    <div class="venue-visual" style="cursor:default">
+      <div class="venue-tag">🎵 Pre-Wedding · Sangeet &amp; Dakshina</div>
+      <div class="venue-name">Thiruvullakkavu Devaswam Kalyana Mandapam</div>
+      <div class="venue-addr">Thiruvullakkavu, P.O Cherpu, Thrissur, Kerala</div>
+      <div class="venue-time">📅 Sunday, 17th May · 3:30 PM – 7:30 PM · Dinner</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">
+      Please honour us with your gracious presence and heartfelt blessings<br>
+      <em style="color:var(--pale-gold)">"Vasudhaiva Kutumbakam — The world is one family"</em>
+    </div>
+    <span class="footer-om">ॐ</span>
+  </div>
+  <div class="border-strip"></div>
+</div>
+
+<script>
+const SECTION_META = {
+  invite:  { icon:'🌺', title:'You Are Invited',  sub:'A Joyous Occasion',      petals:['🌺','🌸','🌿','🍃','🌼','✿'] },
+  sangeet: { icon:'🎵', title:'Sangeet Night',     sub:'Music & Celebration',    petals:['🎵','🎶','🌙','✨','❤️','🎤'] },
+  wedding: { icon:'🛕', title:'The Wedding Day',   sub:'Thalikettu & Reception', petals:['🌸','🪔','🌺','🌿','🍃','🌼'] },
+  family:  { icon:'💚', title:'Our Families',      sub:'Blessed Lineages',       petals:['🍃','🌸','🌺','🌼','💚','🌿'] },
+  venue:   { icon:'📍', title:'Find The Venue',    sub:'Cherpu, Thrissur',       petals:['🌿','🍃','🌺','🌸','🌼','✿'] },
+};
+
+let isAnimating = false;
+let currentSection = 'invite';
+
+function showSection(name, btn) {
+  if (isAnimating || name === currentSection) return;
+  isAnimating = true;
+
+  const meta = SECTION_META[name];
+  const overlay = document.getElementById('transition-overlay');
+  const tIcon = document.getElementById('transition-icon');
+  const tTitle = document.getElementById('transition-title');
+  const tSub = document.getElementById('transition-subtitle');
+
+  tIcon.textContent = meta.icon;
+  tTitle.textContent = meta.title;
+  tSub.textContent = meta.sub;
+
+  // Fade in overlay
+  overlay.classList.add('active');
+  spawnTransitionPetals(meta.petals);
+
+  setTimeout(() => {
+    // Swap content while overlay is showing
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+    currentSection = name;
+    // Scroll to top
+    window.scrollTo({top:0});
+    document.querySelector('.card-outer').scrollTop = 0;
+  }, 280);
+
+  setTimeout(() => {
+    // Fade out overlay
+    overlay.classList.remove('active');
+    isAnimating = false;
+  }, 700);
+}
+
+function spawnTransitionPetals(pool) {
+  const count = 18;
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'trans-petal';
+      p.textContent = pool[Math.floor(Math.random() * pool.length)];
+      const size = 14 + Math.random() * 14;
+      const dur = 1.0 + Math.random() * 1.2;
+      p.style.cssText = `left:${Math.random()*100}%;font-size:${size}px;animation-duration:${dur}s;top:-30px`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), (dur + 0.3) * 1000);
+    }, i * 25);
+  }
+}
+
+function openMap(query) {
+  window.open('https://maps.google.com/?q=' + query, '_blank');
+}
+
+// Countdown
+function updateCountdown() {
+  const wed = new Date('2026-05-18T09:05:00');
+  const diff = wed - new Date();
+  const row = document.getElementById('countdown-row');
+  if (!row) return;
+  if (diff <= 0) {
+    row.innerHTML = '<div style="text-align:center;grid-column:1/-1;font-family:Playfair Display,serif;font-size:20px;color:var(--leaf-green)">🎊 The Wedding Has Begun! 🎊</div>';
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  row.innerHTML =
+    `<div class="count-box"><span class="count-num">${d}</span><span class="count-label">Days</span></div>` +
+    `<div class="count-box"><span class="count-num">${h}</span><span class="count-label">Hours</span></div>` +
+    `<div class="count-box"><span class="count-num">${m}</span><span class="count-label">Minutes</span></div>` +
+    `<div class="count-box"><span class="count-num">${s}</span><span class="count-label">Seconds</span></div>`;
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// Safety reset on visibility change
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && isAnimating) {
+    document.getElementById('transition-overlay').classList.remove('active');
+    isAnimating = false;
+  }
+});
+</script>
+</body>
+</html>
